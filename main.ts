@@ -38,7 +38,10 @@ while (start < buf.length) {
     try {
       const value: unknown = JSON.parse(buf.toString("utf8", start, end));
       if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-        kept.push(buf.subarray(start, end), LF);
+        // Reuse the line's own LF when it has one; only a passing last
+        // line with no LF needs the extra byte appended.
+        if (end < buf.length) kept.push(buf.subarray(start, end + 1));
+        else kept.push(buf.subarray(start, end), LF);
       }
     } catch {
       // Malformed JSON: the line is dropped.
